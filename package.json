@@ -1,0 +1,20 @@
+{
+  "name": "posture-coach",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
+    "lint:js": "eslint \"js/**/*.js\"",
+    "lint:css": "stylelint \"css/**/*.css\"",
+    "lint:html": "htmlhint \"*.html\"",
+    "test": "npm run lint"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.2.1",
+    "globals": "^17.5.0",
+    "htmlhint": "^1.9.2",
+    "stylelint": "^17.9.1",
+    "stylelint-config-standard": "^40.0.0"
+  }
+}
