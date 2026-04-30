@@ -1,6 +1,7 @@
 name: Deploy
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -34,8 +35,4 @@ jobs:
 
       - name: Deploy static files
         run: |
-          rsync -az --delete \
-            --exclude ".git" \
-            --exclude ".github" \
-            --exclude "node_modules" \
-            ./ /var/www/posture_coach/
+          rsync -az --delete index.html css js /var/www/posture_coach/
