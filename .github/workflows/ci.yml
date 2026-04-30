@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint
+    name: Quality and Security Review
     runs-on: ubuntu-latest
 
     steps:
