@@ -1,2 +1,5 @@
 node_modules/
 npm-debug.log*
+security-review.md
+security-ai-review.md
+security-review-result.json

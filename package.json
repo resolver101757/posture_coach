@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
-    "lint:js": "eslint \"js/**/*.js\"",
+    "lint:js": "eslint \"js/**/*.js\" \"scripts/**/*.mjs\" \"eslint.config.mjs\"",
     "lint:css": "stylelint \"css/**/*.css\"",
     "lint:html": "htmlhint \"*.html\"",
+    "security:review": "node scripts/security-review.mjs",
+    "security:review:ai": "node scripts/security-ai-review.mjs",
     "test": "npm run lint"
   },
   "devDependencies": {

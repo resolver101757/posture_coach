@@ -7,6 +7,17 @@ export default [
   },
   js.configs.recommended,
   {
+    files: ["scripts/**/*.mjs", "eslint.config.mjs"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+        ...globals.es2024
+      }
+    }
+  },
+  {
     files: ["js/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",

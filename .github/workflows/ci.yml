@@ -6,6 +6,11 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  issues: write
+  models: read
+
 jobs:
   lint:
     name: Lint
@@ -14,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -26,3 +33,63 @@ jobs:
 
       - name: Run lint checks
         run: npm test
+
+      - name: Run security review
+        id: security_review
+        run: npm run security:review
+        env:
+          SECURITY_REVIEW_BASE: ${{ github.event.before }}
+          SECURITY_REVIEW_HEAD: ${{ github.sha }}
+
+      - name: Run AI security review
+        if: always()
+        run: npm run security:review:ai
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SECURITY_REVIEW_BASE: ${{ github.event.before }}
+          SECURITY_REVIEW_HEAD: ${{ github.sha }}
+          SECURITY_AI_MODEL: openai/gpt-4o-mini
+
+      - name: Add security review summary
+        if: always()
+        run: |
+          if [ -f security-review.md ]; then
+            cat security-review.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f security-ai-review.md ]; then
+            printf '\n' >> "$GITHUB_STEP_SUMMARY"
+            cat security-ai-review.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open security review issue
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.security_review.outputs.has_findings == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const result = JSON.parse(fs.readFileSync('security-review-result.json', 'utf8'));
+            const aiReview = fs.existsSync('security-ai-review.md')
+              ? fs.readFileSync('security-ai-review.md', 'utf8')
+              : '';
+            const { owner, repo } = context.repo;
+            const marker = `<!-- security-review:${context.sha} -->`;
+
+            const existingIssues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              per_page: 100
+            });
+
+            const alreadyCreated = existingIssues.some((issue) =>
+              issue.title === result.issueTitle || issue.body?.includes(marker)
+            );
+
+            if (!alreadyCreated) {
+              await github.rest.issues.create({
+                owner,
+                repo,
+                title: result.issueTitle,
+                body: `${marker}\n${result.issueBody}\n\n${aiReview}`
+              });
+            }
